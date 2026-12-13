@@ -4,12 +4,14 @@
 
     <dimen name="text_title">22sp</dimen>
     <dimen name="text_content">16sp</dimen>
+    <dimen name="text_small">11sp</dimen>
 
     <!-- Padding dimens -->
-
+    <dimen name="indent_5">5dp</dimen>
     <dimen name="indent_8">8dp</dimen>
     <dimen name="indent_10">10dp</dimen>
     <dimen name="indent_12">12dp</dimen>
+    <dimen name="indent_13">13dp</dimen>
     <dimen name="indent_14">14dp</dimen>
     <dimen name="indent_16">16dp</dimen>
     <dimen name="indent_24">24dp</dimen>
@@ -20,7 +22,8 @@
     <dimen name="zero_dp">0dp</dimen>
     <dimen name="button_corner_radius">16dp</dimen>
     <dimen name="toolbar_button_size">48dp</dimen>
-    <dimen name="settings_item_height">61dp</dimen>
+    <dimen name="height">61dp</dimen>
     <dimen name="search_bar_height">36dp</dimen>
+    <dimen name="track_img">45dp</dimen>
 
 </resources>

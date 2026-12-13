@@ -20,4 +20,11 @@
 
     <string name="offer_yp_link">https://yandex.ru/legal/practicum_offer/ru/</string>
 
+    <!-- Заглушки для track.xml -->
+
+    <string name="trackName">Название</string>
+    <string name="artistName">Артист</string>
+    <string name="trackTime">0:00</string>
+    <string name="dot">•</string>
+
 </resources>
