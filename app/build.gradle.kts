@@ -58,4 +58,8 @@ dependencies {
 
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
+
+    implementation(libs.material.v161)
+    implementation(libs.glide)
+    annotationProcessor (libs.compiler)
 }
