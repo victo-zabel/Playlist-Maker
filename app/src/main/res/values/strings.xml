@@ -27,4 +27,8 @@
     <string name="trackTime">0:00</string>
     <string name="dot">•</string>
 
+    <string name="nothing_found">"Ничего не нашлось"</string>
+    <string name="bad_network">Проблемы со связью\n\nЗагрузка не удалась. Проверьте подключение к интернету</string>
+    <string name="btn_update">Обновить</string>
+
 </resources>

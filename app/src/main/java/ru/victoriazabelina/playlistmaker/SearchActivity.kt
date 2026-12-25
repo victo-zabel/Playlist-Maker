@@ -6,6 +6,7 @@ import android.os.PersistableBundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ImageView
@@ -17,61 +18,61 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 class SearchActivity : AppCompatActivity() {
 
     private var searchText: String = TEXT
     private lateinit var input: EditText
 
+    private val tracks = ArrayList<Track>()
+    private val trackAdapter = TrackAdapter(tracks)
+    private lateinit var  recyclerView : RecyclerView
+    private lateinit var placeholderEmpty : View
+    private lateinit var placeholderBadConnect : View
+
+    private var lastSearchRequest: String = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_search)
         enableEdgeToEdge()
 
-        //Заглушка для создания списков треков
+        recyclerView = findViewById(R.id.recyclerView)
+        placeholderEmpty = findViewById(R.id.placeholderEmptySearch)
+        placeholderBadConnect = findViewById(R.id.placeholderBadNetwork)
+        input = findViewById(R.id.input_edit_text)
 
-        val tracks = arrayListOf(
-            Track(
-                trackName = "Smells Like Teen Spirit",
-                artistName = "Nirvana",
-                trackTime = "5:01",
-                artworkUrl100 = "https://is5-ssl.mzstatic.com/image/thumb/Music115/v4/7b/58/c2/7b58c21a-2b51-2bb2-e59a-9bb9b96ad8c3/00602567924166.rgb.jpg/100x100bb.jpg"
-            ),
-            Track(
-                trackName = "Billie Jean",
-                artistName = "Michael Jackson",
-                trackTime = "4:35",
-                artworkUrl100 = "https://is5-ssl.mzstatic.com/image/thumb/Music125/v4/3d/9d/38/3d9d3811-71f0-3a0e-1ada-3004e56ff852/827969428726.jpg/100x100bb.jpg"
-            ),
-            Track(
-                trackName = "Stayin' Alive",
-                artistName = "Bee Gees",
-                trackTime = "4:10",
-                artworkUrl100 = "https://is4-ssl.mzstatic.com/image/thumb/Music115/v4/1f/80/1f/1f801fc1-8c0f-ea3e-d3e5-387c6619619e/16UMGIM86640.rgb.jpg/100x100bb.jpg"
-            ),
-            Track(
-                trackName = "Whole Lotta Love",
-                artistName = "Led Zeppelin",
-                trackTime = "5:33",
-                artworkUrl100 = "https://is2-ssl.mzstatic.com/image/thumb/Music62/v4/7e/17/e3/7e17e33f-2efa-2a36-e916-7f808576cf6b/mzm.fyigqcbs.jpg/100x100bb.jpg"
-            ),
-            Track(
-                trackName = "Sweet Child O'Mine",
-                artistName = "Guns N' Roses",
-                trackTime = "5:03",
-                artworkUrl100 = "https://is5-ssl.mzstatic.com/image/thumb/Music125/v4/a0/4d/c4/a04dc484-03cc-02aa-fa82-5334fcb4bc16/18UMGIM24878.rgb.jpg/100x100bb.jpg"
-            )
-        )
+        input.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                val query = input.text.toString().trim()
+                if (query.isNotEmpty()){
+                    lastSearchRequest = query
+                    searchTrack(query)
+                }
+                true
+            }
+            false
+        }
 
-        val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
         recyclerView.layoutManager = LinearLayoutManager(this)
-        val trackAdapter = TrackAdapter(tracks)
         recyclerView.adapter = trackAdapter
 
 
         val backButton = findViewById<View>(R.id.btn_back)
         backButton.setOnClickListener {
             finish()
+        }
+
+        val updateButton = findViewById<View>(R.id.btn_update)
+        updateButton.setOnClickListener {
+            if (lastSearchRequest.isNotEmpty()){
+                searchTrack(lastSearchRequest)
+            }
         }
 
         input = findViewById(R.id.input_edit_text)
@@ -103,5 +104,62 @@ class SearchActivity : AppCompatActivity() {
     companion object {
         private const val SEARCH_TEXT_KEY = "SEARCH_TEXT"
         private const val TEXT = ""
+    }
+
+    private val retrofit = Retrofit.Builder()
+        .baseUrl("https://itunes.apple.com/")
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    val songsApiService = retrofit.create(SongApi::class.java)
+
+    private fun showTracks() {
+        recyclerView.visibility = View.VISIBLE
+        placeholderEmpty.visibility = View.GONE
+        placeholderBadConnect.visibility = View.GONE
+    }
+
+    private fun showEmptyPlaceholder() {
+        recyclerView.visibility = View.GONE
+        placeholderEmpty.visibility = View.VISIBLE
+        placeholderBadConnect.visibility = View.GONE
+    }
+
+    private fun showErrorPlaceholder() {
+        recyclerView.visibility = View.GONE
+        placeholderEmpty.visibility = View.GONE
+        placeholderBadConnect.visibility = View.VISIBLE
+    }
+    private fun searchTrack(query: String) {
+        songsApiService.search(query).enqueue(object : Callback<TrackResponse> {
+            override fun onResponse(
+                call: Call<TrackResponse?>,
+                response: Response<TrackResponse?>
+            ) {
+                if (response.isSuccessful) {
+                    tracks.clear()
+
+                    if (response.body()?.results?.isNotEmpty() == true) {
+                        tracks.addAll(response.body()?.results!!)
+                        trackAdapter.notifyDataSetChanged()
+                    }
+
+                    if (tracks.isEmpty()) {
+                        showEmptyPlaceholder()
+                    } else {
+                        showTracks()
+                    }
+
+                } else {
+                    showErrorPlaceholder()
+                }
+            }
+
+            override fun onFailure(call: Call<TrackResponse?>, t: Throwable) {
+                tracks.clear()
+                trackAdapter.notifyDataSetChanged()
+                showErrorPlaceholder()
+            }
+        })
     }
 }
