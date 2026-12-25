@@ -3,8 +3,10 @@
     <!-- Text size dimens -->
 
     <dimen name="text_title">22sp</dimen>
+    <dimen name="error_title">19sp</dimen>
     <dimen name="text_content">16sp</dimen>
     <dimen name="text_small">11sp</dimen>
+    <dimen name="text_14">14sp</dimen>
 
     <!-- Padding dimens -->
     <dimen name="indent_5">5dp</dimen>
@@ -17,13 +19,16 @@
     <dimen name="indent_24">24dp</dimen>
     <dimen name="indent_30">30dp</dimen>
     <dimen name="indent_36">36dp</dimen>
+    <dimen name="indent_102">102dp</dimen>
 
     <!-- Another dimes -->
     <dimen name="zero_dp">0dp</dimen>
     <dimen name="button_corner_radius">16dp</dimen>
+    <dimen name="corner_radius_54">54dp</dimen>
     <dimen name="toolbar_button_size">48dp</dimen>
     <dimen name="height">61dp</dimen>
     <dimen name="search_bar_height">36dp</dimen>
     <dimen name="track_img">45dp</dimen>
+    <dimen name="img_size">120dp</dimen>
 
 </resources>
